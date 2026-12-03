@@ -3,6 +3,7 @@ import type { PluginSettings, ThemeName } from '../types';
 import { PRESET_COLORS, FONT_FAMILY_PRESETS, FONT_SIZE_PRESETS } from '../types';
 import { inlineWechatCSS, RenderOverrides } from '../core/juice-inliner';
 import { parseAndRenderMarkdown } from '../core/renderer';
+import { t } from '../i18n';
 
 export class WechatPreviewModal extends Modal {
   private activeFile: TFile | null;
@@ -88,7 +89,7 @@ export class WechatPreviewModal extends Modal {
     header.style.setProperty('border-top', 'none', 'important');
 
     const titleEl = header.createDiv({ cls: 'cwp-modal-title' });
-    titleEl.setText('📱 微信公众号排版预览');
+    titleEl.setText(t('📱 微信公众号排版预览', '📱 WeChat layout preview'));
 
     const controls = header.createDiv({ cls: 'cwp-modal-controls' });
 
@@ -98,8 +99,8 @@ export class WechatPreviewModal extends Modal {
     // Writeback to Frontmatter Button
     if (this.activeFile) {
       const saveFmBtn = controls.createEl('button', { cls: 'cwp-btn-secondary' });
-      saveFmBtn.setText('💾 记住到笔记');
-      saveFmBtn.title = '将当前选择的主题与配色写回当前笔记 Frontmatter';
+      saveFmBtn.setText(t('💾 记住到笔记', '💾 Save to note'));
+      saveFmBtn.title = t('将当前选择的主题与配色写回当前笔记 Frontmatter', 'Write the selected theme and color to the note frontmatter');
       saveFmBtn.addEventListener('click', async () => {
         await this.writebackToFrontmatter(saveFmBtn);
       });
@@ -107,7 +108,7 @@ export class WechatPreviewModal extends Modal {
 
     // Toggle Inspector Button
     const toggleInspectorBtn = controls.createEl('button', { cls: 'cwp-btn-secondary' });
-    toggleInspectorBtn.setText('🎨 样式面板');
+    toggleInspectorBtn.setText(t('🎨 样式面板', '🎨 Style panel'));
     toggleInspectorBtn.setAttribute('aria-expanded', String(this.isInspectorOpen));
     toggleInspectorBtn.addEventListener('click', () => {
       this.isInspectorOpen = !this.isInspectorOpen;
@@ -121,8 +122,8 @@ export class WechatPreviewModal extends Modal {
     const safeAreaBtn = controls.createEl('button', {
       cls: `cwp-btn-secondary ${this.isShowSafeArea ? 'is-active-btn' : ''}`,
     });
-    safeAreaBtn.setText('🛡️ 1:1 封面安全区');
-    safeAreaBtn.title = '在头图上显示朋友圈与会话卡片 1:1 居中裁剪参考线';
+    safeAreaBtn.setText(t('🛡️ 1:1 封面安全区', '🛡️ 1:1 cover safe area'));
+    safeAreaBtn.title = t('在头图上显示朋友圈与会话卡片 1:1 居中裁剪参考线', 'Show the centered 1:1 crop guide that Moments and chat cards use on the cover image');
     safeAreaBtn.addEventListener('click', () => {
       this.isShowSafeArea = !this.isShowSafeArea;
       safeAreaBtn.toggleClass('is-active-btn', this.isShowSafeArea);
@@ -139,16 +140,16 @@ export class WechatPreviewModal extends Modal {
 
     // Copy Button (Primary Green)
     const copyBtn = controls.createEl('button', { cls: 'cwp-btn-primary' });
-    copyBtn.setText('📋 复制微信排版');
+    copyBtn.setText(t('📋 复制微信排版', '📋 Copy WeChat layout'));
     copyBtn.addEventListener('click', async () => {
       await this.copyToClipboard(copyBtn);
     });
 
     const closeBtn = controls.createEl('button', {
       cls: 'cwp-btn-secondary cwp-modal-close',
-      text: '关闭',
+      text: t('关闭', 'Close'),
     });
-    closeBtn.setAttribute('aria-label', '关闭微信公众号排版预览');
+    closeBtn.setAttribute('aria-label', t('关闭微信公众号排版预览', 'Close the WeChat layout preview'));
     closeBtn.addEventListener('click', () => this.close());
 
     // ==================== Main Split Body ====================
@@ -160,7 +161,7 @@ export class WechatPreviewModal extends Modal {
 
     const notch = phoneContainer.createDiv({ cls: 'cwp-phone-notch' });
     notch.createSpan({ text: '9:41' });
-    notch.createSpan({ text: '微信公众号' });
+    notch.createSpan({ text: t('微信公众号', 'WeChat') });
     notch.createSpan({ text: '100% 🔋' });
 
     this.previewEl = phoneContainer.createDiv({ cls: 'cwp-phone-content' });
@@ -178,21 +179,21 @@ export class WechatPreviewModal extends Modal {
 
     // Section 1: 主题 (Themes)
     const themeSection = container.createDiv({ cls: 'cwp-inspector-section' });
-    themeSection.createDiv({ cls: 'cwp-inspector-label', text: '主题风格' });
+    themeSection.createDiv({ cls: 'cwp-inspector-label', text: t('主题风格', 'Theme') });
     const themePills = themeSection.createDiv({ cls: 'cwp-segmented' });
     const themes: { id: ThemeName; label: string }[] = [
-      { id: 'default', label: '经典' },
-      { id: 'grace', label: '优雅' },
-      { id: 'simple', label: '简洁' },
+      { id: 'default', label: t('经典', 'Classic') },
+      { id: 'grace', label: t('优雅', 'Grace') },
+      { id: 'simple', label: t('简洁', 'Simple') },
     ];
-    for (const t of themes) {
+    for (const th of themes) {
       const pill = themePills.createEl('button', {
-        cls: `cwp-segmented-item ${this.currentTheme === t.id ? 'is-active' : ''}`,
-        text: t.label,
+        cls: `cwp-segmented-item ${this.currentTheme === th.id ? 'is-active' : ''}`,
+        text: th.label,
       });
-      pill.setAttribute('aria-pressed', String(this.currentTheme === t.id));
+      pill.setAttribute('aria-pressed', String(this.currentTheme === th.id));
       pill.addEventListener('click', () => {
-        this.currentTheme = t.id;
+        this.currentTheme = th.id;
         this.renderInspector(container);
         this.updatePreview();
       });
@@ -200,12 +201,12 @@ export class WechatPreviewModal extends Modal {
 
     // Section 2: 字体 (Font Family)
     const fontSection = container.createDiv({ cls: 'cwp-inspector-section' });
-    fontSection.createDiv({ cls: 'cwp-inspector-label', text: '字体系列' });
+    fontSection.createDiv({ cls: 'cwp-inspector-label', text: t('字体系列', 'Font') });
     const fontPills = fontSection.createDiv({ cls: 'cwp-segmented' });
     for (const f of FONT_FAMILY_PRESETS) {
       const pill = fontPills.createEl('button', {
         cls: `cwp-segmented-item ${this.currentFont === f.value ? 'is-active' : ''}`,
-        text: f.name,
+        text: t(f.name, f.en),
       });
       pill.setAttribute('aria-pressed', String(this.currentFont === f.value));
       pill.addEventListener('click', () => {
@@ -217,7 +218,7 @@ export class WechatPreviewModal extends Modal {
 
     // Section 3: 字号 (Font Size)
     const sizeSection = container.createDiv({ cls: 'cwp-inspector-section' });
-    sizeSection.createDiv({ cls: 'cwp-inspector-label', text: '基准字号' });
+    sizeSection.createDiv({ cls: 'cwp-inspector-label', text: t('基准字号', 'Font size') });
     const sizePills = sizeSection.createDiv({ cls: 'cwp-segmented' });
     for (const s of FONT_SIZE_PRESETS) {
       const pill = sizePills.createEl('button', {
@@ -234,7 +235,7 @@ export class WechatPreviewModal extends Modal {
 
     // Section 4: 预设主题色 (Preset Colors)
     const colorSection = container.createDiv({ cls: 'cwp-inspector-section' });
-    colorSection.createDiv({ cls: 'cwp-inspector-label', text: '品牌主题色' });
+    colorSection.createDiv({ cls: 'cwp-inspector-label', text: t('品牌主题色', 'Accent color') });
     const colorGrid = colorSection.createDiv({ cls: 'cwp-color-grid' });
 
     for (const cp of PRESET_COLORS) {
@@ -243,13 +244,13 @@ export class WechatPreviewModal extends Modal {
         cls: `cwp-color-chip ${isSelected ? 'is-active' : ''}`,
       });
       chip.type = 'button';
-      chip.setAttribute('aria-label', `使用${cp.name} ${cp.color}`);
+      chip.setAttribute('aria-label', t(`使用${cp.name} ${cp.color}`, `Use ${cp.en} ${cp.color}`));
       chip.setAttribute('aria-pressed', String(isSelected));
 
       const dot = chip.createSpan({ cls: 'cwp-color-dot' });
       dot.style.backgroundColor = cp.color;
 
-      chip.createSpan({ cls: 'cwp-color-name', text: cp.name });
+      chip.createSpan({ cls: 'cwp-color-name', text: t(cp.name, cp.en) });
 
       chip.addEventListener('click', () => {
         this.currentColor = cp.color;
@@ -260,7 +261,7 @@ export class WechatPreviewModal extends Modal {
 
     // Custom color picker row
     const customColorRow = colorSection.createDiv({ cls: 'cwp-custom-color-row' });
-    customColorRow.createSpan({ text: '自定义色值：' });
+    customColorRow.createSpan({ text: t('自定义色值：', 'Custom color:') });
     const colorPicker = customColorRow.createEl('input', { type: 'color' });
     colorPicker.value = this.currentColor;
     colorPicker.addEventListener('input', () => {
@@ -280,22 +281,22 @@ export class WechatPreviewModal extends Modal {
 
     // Section 5: 排版开关 (Switches)
     const switchSection = container.createDiv({ cls: 'cwp-inspector-section' });
-    switchSection.createDiv({ cls: 'cwp-inspector-label', text: '排版选项' });
+    switchSection.createDiv({ cls: 'cwp-inspector-label', text: t('排版选项', 'Layout options') });
 
     // Mac code block toggle
-    this.createToggleRow(switchSection, 'Mac 风格代码块', this.isMacCodeBlock, (val) => {
+    this.createToggleRow(switchSection, t('Mac 风格代码块', 'Mac-style code blocks'), this.isMacCodeBlock, (val) => {
       this.isMacCodeBlock = val;
       this.updatePreview();
     });
 
     // First line indent toggle
-    this.createToggleRow(switchSection, '段落首行缩进 (2格)', this.isUseIndent, (val) => {
+    this.createToggleRow(switchSection, t('段落首行缩进 (2格)', 'Indent first line (2 characters)'), this.isUseIndent, (val) => {
       this.isUseIndent = val;
       this.updatePreview();
     });
 
     // Justify text toggle
-    this.createToggleRow(switchSection, '两端对齐 (Justify)', this.isUseJustify, (val) => {
+    this.createToggleRow(switchSection, t('两端对齐 (Justify)', 'Justify text'), this.isUseJustify, (val) => {
       this.isUseJustify = val;
       this.updatePreview();
     });
@@ -344,7 +345,7 @@ export class WechatPreviewModal extends Modal {
     const plainText = this.previewEl.innerText || '';
     const charCount = plainText.replace(/\s+/g, '').length;
     const readMinutes = Math.max(1, Math.round(charCount / 400));
-    this.statEl.setText(`约 ${charCount} 字 · ${readMinutes} 分钟读完`);
+    this.statEl.setText(t(`约 ${charCount} 字 · ${readMinutes} 分钟读完`, `${charCount} characters · ${readMinutes} min read`));
 
     this.applySafeAreaOverlay();
   }
@@ -397,7 +398,7 @@ export class WechatPreviewModal extends Modal {
       font-weight: 500;
       white-space: nowrap;
     `;
-    badge.innerText = '🛡️ 1:1 分享卡片裁剪区';
+    badge.innerText = t('🛡️ 1:1 分享卡片裁剪区', '🛡️ 1:1 share card crop');
     overlay.appendChild(badge);
 
     wrapper.appendChild(overlay);
@@ -415,19 +416,19 @@ export class WechatPreviewModal extends Modal {
       });
 
       const orig = btn.innerText;
-      btn.setText('✅ 已记住');
+      btn.setText(t('✅ 已记住', '✅ Saved'));
       setTimeout(() => btn.setText(orig), 2000);
-      new Notice(`✅ 已成功将排版参数写入笔记 Frontmatter: theme: ${this.currentTheme}, primaryColor: ${this.currentColor}`);
+      new Notice(t('✅ 已成功将排版参数写入笔记 Frontmatter: ', '✅ Saved to the note frontmatter: ') + `theme: ${this.currentTheme}, primaryColor: ${this.currentColor}`);
     } catch (err) {
       console.error('[Crisp WeChat] Failed to writeback frontmatter:', err);
-      new Notice(`❌ 写入 Frontmatter 失败: ${err instanceof Error ? err.message : String(err)}`);
+      new Notice(t('❌ 写入 Frontmatter 失败: ', '❌ Could not write frontmatter: ') + (err instanceof Error ? err.message : String(err)));
     }
   }
 
   private async copyToClipboard(btn: HTMLButtonElement) {
     const origText = btn.innerText;
     btn.disabled = true;
-    btn.setText('正在准备…');
+    btn.setText(t('正在准备…', 'Preparing…'));
     try {
       const overrides: RenderOverrides = {
         theme: this.currentTheme,
@@ -442,7 +443,7 @@ export class WechatPreviewModal extends Modal {
       if (this.copyHandler) {
         const copied = await this.copyHandler(overrides);
         if (copied) {
-          btn.setText('✅ 已复制！');
+          btn.setText(t('✅ 已复制！', '✅ Copied'));
           setTimeout(() => btn.setText(origText), 2000);
         } else {
           btn.setText(origText);
@@ -461,13 +462,13 @@ export class WechatPreviewModal extends Modal {
         }),
       ]);
 
-      btn.setText('✅ 已复制！');
+      btn.setText(t('✅ 已复制！', '✅ Copied'));
       setTimeout(() => btn.setText(origText), 2000);
 
-      new Notice('🎉 微信排版已复制！直接前往微信公众号后台按 Cmd+V / Ctrl+V 粘贴。');
+      new Notice(t('🎉 微信排版已复制！直接前往微信公众号后台按 Cmd+V / Ctrl+V 粘贴。', '🎉 WeChat layout copied. Paste it into the WeChat editor with Cmd+V / Ctrl+V.'));
     } catch (err) {
       console.error('[Crisp WeChat] Copy failed:', err);
-      new Notice(`❌ 复制失败: ${err instanceof Error ? err.message : String(err)}`);
+      new Notice(t('❌ 复制失败: ', '❌ Copy failed: ') + (err instanceof Error ? err.message : String(err)));
       btn.setText(origText);
     } finally {
       btn.disabled = false;

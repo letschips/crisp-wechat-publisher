@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { requestUrl } from 'obsidian';
 import type { QiniuConfig } from '../types';
 import type { ImageUploader } from './index';
@@ -32,7 +33,7 @@ export class QiniuUploader implements ImageUploader {
     const { accessKey, secretKey, bucket, domain, uploadHost, pathPrefix } = this.config;
 
     if (!accessKey || !secretKey || !bucket || !domain) {
-      throw new Error('七牛云配置不完整：缺少 accessKey, secretKey, bucket 或 domain');
+      throw new Error(t('七牛云配置不完整：缺少 accessKey, secretKey, bucket 或 domain', 'Qiniu is not fully configured: accessKey, secretKey, bucket or domain is missing'));
     }
 
     const now = new Date();
@@ -86,7 +87,7 @@ export class QiniuUploader implements ImageUploader {
     });
 
     if (response.status !== 200) {
-      throw new Error(`七牛云上传失败 (${response.status}): ${response.text}`);
+      throw new Error(t('七牛云上传失败 ', 'Qiniu upload failed ') + `(${response.status}): ${response.text}`);
     }
 
     const domainBase = domain.endsWith('/') ? domain : `${domain}/`;

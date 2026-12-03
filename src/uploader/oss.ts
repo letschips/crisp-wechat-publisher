@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { requestUrl } from 'obsidian';
 import type { OssConfig } from '../types';
 import type { ImageUploader } from './index';
@@ -26,7 +27,7 @@ export class OssUploader implements ImageUploader {
     const { region, bucket, accessKeyId, accessKeySecret, customDomain, pathPrefix } = this.config;
 
     if (!region || !bucket || !accessKeyId || !accessKeySecret) {
-      throw new Error('阿里云 OSS 配置不完整：缺少 region, bucket, accessKeyId 或 accessKeySecret');
+      throw new Error(t('阿里云 OSS 配置不完整：缺少 region, bucket, accessKeyId 或 accessKeySecret', 'Alibaba Cloud OSS is not fully configured: region, bucket, accessKeyId or accessKeySecret is missing'));
     }
 
     const now = new Date();
@@ -63,7 +64,7 @@ export class OssUploader implements ImageUploader {
     });
 
     if (response.status !== 200) {
-      throw new Error(`阿里云 OSS 上传失败 (${response.status}): ${response.text}`);
+      throw new Error(t('阿里云 OSS 上传失败 ', 'Alibaba Cloud OSS upload failed ') + `(${response.status}): ${response.text}`);
     }
 
     if (customDomain) {

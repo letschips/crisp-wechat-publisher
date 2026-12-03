@@ -1,13 +1,14 @@
 {
   "name": "crisp-wechat-publisher",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "WeChat Markdown Publisher for Obsidian based on doocs/md",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
-    "test": "node esbuild.test.mjs && node --test .test-dist/*.test.cjs"
+    "test": "node esbuild.test.mjs && node --test .test-dist/*.test.cjs",
+    "hant": "node scripts/gen-hant.cjs"
   },
   "keywords": [
     "obsidian",
@@ -23,6 +24,7 @@
     "@types/node": "^22.13.0",
     "esbuild": "^0.25.0",
     "obsidian": "latest",
+    "opencc-js": "1.0.5",
     "tslib": "^2.8.1",
     "typescript": "^5.7.3"
   },
@@ -33,5 +35,29 @@
     "highlight.js": "^11.11.1",
     "juice": "^11.0.0",
     "marked": "^15.0.7"
+  },
+  "crispHant": {
+    "target": "src/hant.ts",
+    "sources": [
+      "src/main.ts",
+      "src/settings.ts",
+      "src/types.ts",
+      "src/ui",
+      "src/uploader",
+      "src/preprocessor/image-resolver.ts"
+    ],
+    "overrides": {
+      "无损": "無損",
+      "参数": "參數",
+      "前缀": "前綴",
+      "代码块": "程式碼區塊",
+      "内联": "內嵌",
+      "图像": "圖像",
+      "绑定": "綁定",
+      "雾烟灰": "霧煙灰",
+      "公网访问域名": "公開網域",
+      "加速域名": "加速網域",
+      "文件访问": "檔案"
+    }
   }
 }

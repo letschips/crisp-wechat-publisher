@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { requestUrl } from 'obsidian';
 import type { GitHubConfig } from '../types';
 import type { ImageUploader } from './index';
@@ -10,7 +11,7 @@ export class GitHubUploader implements ImageUploader {
     const { token, repo, branch, pathPrefix, customCdn } = this.config;
 
     if (!token || !repo) {
-      throw new Error('GitHub 图床配置不完整：缺少 Token 或 Repository');
+      throw new Error(t('GitHub 图床配置不完整：缺少 Token 或 Repository', 'GitHub image host is not fully configured: Token or Repository is missing'));
     }
 
     const now = new Date();
@@ -40,7 +41,7 @@ export class GitHubUploader implements ImageUploader {
     });
 
     if (response.status !== 201 && response.status !== 200) {
-      throw new Error(`GitHub 上传失败 (${response.status}): ${response.text}`);
+      throw new Error(t('GitHub 上传失败 ', 'GitHub upload failed ') + `(${response.status}): ${response.text}`);
     }
 
     // Build CDN URL

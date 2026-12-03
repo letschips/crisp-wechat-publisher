@@ -5,37 +5,38 @@ export type UploaderType = 'none' | 's3' | 'oss' | 'cos' | 'qiniu' | 'github' | 
 export interface ColorPreset {
   id: string;
   name: string;
+  en: string;
   color: string;
 }
 
 export const PRESET_COLORS: ColorPreset[] = [
-  { id: 'classic-blue', name: '经典蓝', color: '#0F4C81' },
-  { id: 'emerald-green', name: '翡翠绿', color: '#07C160' },
-  { id: 'vibrant-orange', name: '活力橘', color: '#FA5151' },
-  { id: 'lemon-yellow', name: '柠檬黄', color: '#FAAD14' },
-  { id: 'lavender', name: '薰衣草', color: '#722ED1' },
-  { id: 'sky-blue', name: '天空蓝', color: '#1890FF' },
-  { id: 'rose-gold', name: '玫瑰金', color: '#EB2F96' },
-  { id: 'olive-green', name: '橄榄绿', color: '#52C41A' },
-  { id: 'graphite-black', name: '石墨黑', color: '#262626' },
-  { id: 'smoky-gray', name: '雾烟灰', color: '#8C8C8C' },
-  { id: 'sakura-pink', name: '樱花粉', color: '#FF85C0' },
+  { id: 'classic-blue', name: '经典蓝', en: 'Classic blue', color: '#0F4C81' },
+  { id: 'emerald-green', name: '翡翠绿', en: 'Emerald', color: '#07C160' },
+  { id: 'vibrant-orange', name: '活力橘', en: 'Vibrant orange', color: '#FA5151' },
+  { id: 'lemon-yellow', name: '柠檬黄', en: 'Lemon', color: '#FAAD14' },
+  { id: 'lavender', name: '薰衣草', en: 'Lavender', color: '#722ED1' },
+  { id: 'sky-blue', name: '天空蓝', en: 'Sky blue', color: '#1890FF' },
+  { id: 'rose-gold', name: '玫瑰金', en: 'Rose gold', color: '#EB2F96' },
+  { id: 'olive-green', name: '橄榄绿', en: 'Olive', color: '#52C41A' },
+  { id: 'graphite-black', name: '石墨黑', en: 'Graphite', color: '#262626' },
+  { id: 'smoky-gray', name: '雾烟灰', en: 'Smoky gray', color: '#8C8C8C' },
+  { id: 'sakura-pink', name: '樱花粉', en: 'Sakura pink', color: '#FF85C0' },
 ];
 
-export const FONT_FAMILY_PRESETS: { id: string; name: string; value: string }[] = [
+export const FONT_FAMILY_PRESETS: { id: string; name: string; en: string; value: string }[] = [
   {
     id: 'sans',
-    name: '无衬线',
+    name: '无衬线', en: 'Sans-serif',
     value: '-apple-system-font, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", Arial, sans-serif',
   },
   {
     id: 'serif',
-    name: '衬线',
+    name: '衬线', en: 'Serif',
     value: 'Optima-Regular, Optima, PingFangSC-light, PingFangTC-light, "PingFang SC", Cambria, Cochin, Georgia, Times, "Times New Roman", serif',
   },
   {
     id: 'mono',
-    name: '等宽',
+    name: '等宽', en: 'Monospace',
     value: 'Menlo, Monaco, Consolas, "Courier New", "PingFang SC", "Microsoft YaHei", monospace',
   },
 ];

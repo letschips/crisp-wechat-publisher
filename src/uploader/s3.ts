@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { requestUrl } from 'obsidian';
 import type { S3Config } from '../types';
 import type { ImageUploader } from './index';
@@ -28,7 +29,7 @@ export class S3Uploader implements ImageUploader {
     const { endpoint, region, bucket, accessKeyId, secretAccessKey, customDomain, pathPrefix } = this.config;
 
     if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
-      throw new Error('S3/R2 配置不完整：缺少 endpoint, bucket, accessKeyId 或 secretAccessKey');
+      throw new Error(t('S3/R2 配置不完整：缺少 endpoint, bucket, accessKeyId 或 secretAccessKey', 'S3/R2 is not fully configured: endpoint, bucket, accessKeyId or secretAccessKey is missing'));
     }
 
     const now = new Date();
@@ -95,7 +96,7 @@ export class S3Uploader implements ImageUploader {
     });
 
     if (response.status !== 200 && response.status !== 204) {
-      throw new Error(`S3/R2 上传失败 (${response.status}): ${response.text}`);
+      throw new Error(t('S3/R2 上传失败 ', 'S3/R2 upload failed ') + `(${response.status}): ${response.text}`);
     }
 
     if (customDomain) {

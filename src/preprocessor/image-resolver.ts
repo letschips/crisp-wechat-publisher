@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { App, TFile, Notice } from 'obsidian';
 import type { PluginSettings } from '../types';
 import type { ImageUploader } from '../uploader';
@@ -238,7 +239,7 @@ export async function resolveAndUploadImages(
       processedMarkdown = processedMarkdown.split(img.rawMatch).join(replacement);
     } catch (err) {
       console.error(`[Crisp WeChat] Failed to process image ${targetFile.name}:`, err);
-      new Notice(`⚠️ 图片上传失败: ${targetFile.name} (${err instanceof Error ? err.message : String(err)})`);
+      new Notice(t('⚠️ 图片上传失败: ', '⚠️ Image upload failed: ') + `${targetFile.name} (${err instanceof Error ? err.message : String(err)})`);
     }
   }
 

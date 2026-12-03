@@ -21,6 +21,7 @@ import { inlineWechatCSS, RenderOverrides } from './core/juice-inliner';
 import { WechatPreviewModal } from './ui/preview-modal';
 import { WechatPreviewView, WECHAT_PREVIEW_VIEW_TYPE } from './ui/preview-view';
 import { CRISP_WECHAT_ICON_ID, CRISP_WECHAT_SVG } from './ui/icons';
+import { t } from './i18n';
 
 export class CrispWechatPlugin extends Plugin {
   settings: PluginSettings = DEFAULT_SETTINGS;
@@ -49,12 +50,12 @@ export class CrispWechatPlugin extends Plugin {
     );
 
     // 3. Register Ribbon Icon
-    this.addRibbonIcon(CRISP_WECHAT_ICON_ID, 'Crisp WeChat: 微信公众号排版', (evt: MouseEvent) => {
+    this.addRibbonIcon(CRISP_WECHAT_ICON_ID, t('Crisp WeChat: 微信公众号排版', 'Crisp WeChat: format for WeChat'), (evt: MouseEvent) => {
       const menu = new Menu();
 
       menu.addItem((item) =>
         item
-          .setTitle('📋 一键上传并复制微信排版')
+          .setTitle(t('📋 一键上传并复制微信排版', '📋 Upload images and copy layout'))
           .setIcon('copy')
           .onClick(async () => {
             await this.publishToWechatClipboard();
@@ -63,7 +64,7 @@ export class CrispWechatPlugin extends Plugin {
 
       menu.addItem((item) =>
         item
-          .setTitle('📱 手机视口弹窗预览')
+          .setTitle(t('📱 手机视口弹窗预览', '📱 Preview in phone viewport'))
           .setIcon('layout')
           .onClick(async () => {
             await this.openPreviewModal();
@@ -72,7 +73,7 @@ export class CrispWechatPlugin extends Plugin {
 
       menu.addItem((item) =>
         item
-          .setTitle('📑 打开侧边栏实时预览')
+          .setTitle(t('📑 打开侧边栏实时预览', '📑 Open live preview in sidebar'))
           .setIcon('sidebar-right')
           .onClick(async () => {
             await this.activateSidebarView();
@@ -85,7 +86,7 @@ export class CrispWechatPlugin extends Plugin {
     // 4. Register Commands
     this.addCommand({
       id: 'copy-wechat-rich-text',
-      name: '一键复制到微信公众号 (自动上传图片+排版)',
+      name: t('一键复制到微信公众号 (自动上传图片+排版)', 'Copy to WeChat (upload images and format)'),
       callback: async () => {
         await this.publishToWechatClipboard();
       },
@@ -93,7 +94,7 @@ export class CrispWechatPlugin extends Plugin {
 
     this.addCommand({
       id: 'open-wechat-preview-modal',
-      name: '在手机视口中预览微信文章',
+      name: t('在手机视口中预览微信文章', 'Preview WeChat article in phone viewport'),
       callback: async () => {
         await this.openPreviewModal();
       },
@@ -101,7 +102,7 @@ export class CrispWechatPlugin extends Plugin {
 
     this.addCommand({
       id: 'open-wechat-sidebar-view',
-      name: '在侧边栏打开实时预览',
+      name: t('在侧边栏打开实时预览', 'Open live preview in sidebar'),
       callback: async () => {
         await this.activateSidebarView();
       },
@@ -109,7 +110,7 @@ export class CrispWechatPlugin extends Plugin {
 
     this.addCommand({
       id: 'export-wechat-html-file',
-      name: '导出为微信内联 HTML 文件',
+      name: t('导出为微信内联 HTML 文件', 'Export as inline WeChat HTML file'),
       callback: async () => {
         await this.exportHtmlFile();
       },
@@ -141,11 +142,11 @@ export class CrispWechatPlugin extends Plugin {
       // The file exists but could not be read: keep it (and the image upload cache in it) out of harm's way.
       const result = await preserveUnreadableData(this.app.vault.adapter, this.dataPath);
       if (result.state === 'preserved') {
-        new Notice(`Crisp WeChat Publisher 的 data.json 无法读取，已备份为 ${result.backupPath.split('/').pop()}，本次使用默认设置。图床配置需要重新填写，或从备份恢复。`, 12000);
+        new Notice(t(`Crisp WeChat Publisher 的 data.json 无法读取，已备份为 ${result.backupPath.split('/').pop()}，本次使用默认设置。图床配置需要重新填写，或从备份恢复。`, `Crisp WeChat Publisher could not read data.json and backed it up as ${result.backupPath.split('/').pop()}. Default settings are used for now. Re-enter your image host settings or restore from the backup.`), 12000);
       } else if (result.state === 'failed') {
         this.dataWriteBlocked = true;
         console.error('Crisp WeChat Publisher could not back up unreadable data.json', result.error);
-        new Notice('Crisp WeChat Publisher 的 data.json 无法读取，也无法备份。为保护原文件，本次运行不会保存设置。', 0);
+        new Notice(t('Crisp WeChat Publisher 的 data.json 无法读取，也无法备份。为保护原文件，本次运行不会保存设置。', 'Crisp WeChat Publisher could not read or back up data.json. To protect the file, settings will not be saved in this session.'), 0);
       }
     }
     this.settings = {
@@ -173,7 +174,7 @@ export class CrispWechatPlugin extends Plugin {
       console.error('Crisp WeChat Publisher could not save data.json', error);
       if (!this.saveErrorShown) {
         this.saveErrorShown = true;
-        new Notice('Crisp WeChat Publisher：设置或图床缓存没有写入磁盘，下次保存时会再试。');
+        new Notice(t('Crisp WeChat Publisher：设置或图床缓存没有写入磁盘，下次保存时会再试。', 'Crisp WeChat Publisher: settings or the upload cache could not be saved. It will try again on the next save.'));
       }
     }
   }
@@ -187,11 +188,11 @@ export class CrispWechatPlugin extends Plugin {
   ): Promise<boolean> {
     const activeFile = sourceFile || this.app.workspace.getActiveFile();
     if (!activeFile || activeFile.extension !== 'md') {
-      new Notice('⚠️ 请先打开一篇要排版的 Markdown 笔记。');
+      new Notice(t('⚠️ 请先打开一篇要排版的 Markdown 笔记。', '⚠️ Open a Markdown note to format first.'));
       return false;
     }
 
-    const notice = new Notice('⏳ 正在解析笔记并准备排版…', 0);
+    const notice = new Notice(t('⏳ 正在解析笔记并准备排版…', '⏳ Reading the note…'), 0);
 
     try {
       const rawMarkdown = await this.app.vault.read(activeFile);
@@ -201,7 +202,7 @@ export class CrispWechatPlugin extends Plugin {
       const activeSettings = this.getDocumentSettings(transformed, overrides);
 
       // 2. Resolve & Upload Images
-      notice.setMessage('⏳ 正在解析并上传本地图片…');
+      notice.setMessage(t('⏳ 正在解析并上传本地图片…', '⏳ Uploading local images…'));
       const uploader = createImageUploader(this.settings);
       const { processedMarkdown, uploadedCount, cachedCount, compressedCount, bytesSaved, totalBytes } =
         await resolveAndUploadImages(
@@ -214,7 +215,7 @@ export class CrispWechatPlugin extends Plugin {
         );
 
       // 3. Render Markdown & Footnotes
-      notice.setMessage('⏳ 正在进行微信样式渲染与 CSS 内联…');
+      notice.setMessage(t('⏳ 正在进行微信样式渲染与 CSS 内联…', '⏳ Rendering WeChat styles…'));
       const { html } = parseAndRenderMarkdown(processedMarkdown, activeSettings);
 
       // 4. Inline CSS with juice
@@ -233,22 +234,22 @@ export class CrispWechatPlugin extends Plugin {
 
       notice.hide();
 
-      let statMsg = '🎉 微信公众号排版已复制到剪贴板！';
+      let statMsg = t('🎉 微信公众号排版已复制到剪贴板！', '🎉 WeChat layout copied to the clipboard.');
       if (compressedCount > 0 && bytesSaved > 0) {
         const savedMB = (bytesSaved / (1024 * 1024)).toFixed(1);
         const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
-        statMsg += `\n📦 已智能无损压缩 ${compressedCount} 张图片 (立省 ${savedMB}MB，最终体积 ${totalMB}MB，安全符合微信 10M 规范)`;
+        statMsg += t(`\n📦 已智能无损压缩 ${compressedCount} 张图片 (立省 ${savedMB}MB，最终体积 ${totalMB}MB，安全符合微信 10M 规范)`, `\n📦 Compressed ${compressedCount} images, saving ${savedMB} MB. Total size ${totalMB} MB, within the WeChat 10 MB limit.`);
       }
       if (uploadedCount > 0 || cachedCount > 0) {
-        statMsg += `\n☁️ 新上传 ${uploadedCount} 张图片，复用 ${cachedCount} 张缓存`;
+        statMsg += t(`\n☁️ 新上传 ${uploadedCount} 张图片，复用 ${cachedCount} 张缓存`, `\n☁️ Uploaded ${uploadedCount} new images, reused ${cachedCount} from cache.`);
       }
-      statMsg += '\n👉 直接在公众号编辑器按 Cmd+V / Ctrl+V 粘贴即可。';
+      statMsg += t('\n👉 直接在公众号编辑器按 Cmd+V / Ctrl+V 粘贴即可。', '\n👉 Paste it into the WeChat editor with Cmd+V / Ctrl+V.');
       new Notice(statMsg, 6000);
       return true;
     } catch (err) {
       notice.hide();
       console.error('[Crisp WeChat] Error during publish:', err);
-      new Notice(`❌ 排版发布失败: ${err instanceof Error ? err.message : String(err)}`, 6000);
+      new Notice(t('❌ 排版发布失败: ', '❌ Formatting failed: ') + (err instanceof Error ? err.message : String(err)), 6000);
       return false;
     }
   }
@@ -256,11 +257,11 @@ export class CrispWechatPlugin extends Plugin {
   async openPreviewModal() {
     const activeFile = this.app.workspace.getActiveFile();
     if (!activeFile || activeFile.extension !== 'md') {
-      new Notice('⚠️ 请先打开一篇 Markdown 笔记');
+      new Notice(t('⚠️ 请先打开一篇 Markdown 笔记', '⚠️ Open a Markdown note first.'));
       return;
     }
 
-    const notice = new Notice('⏳ 正在准备预览…', 0);
+    const notice = new Notice(t('⏳ 正在准备预览…', '⏳ Preparing the preview…'), 0);
     try {
       const rawMarkdown = await this.app.vault.read(activeFile);
       const transformed = transformObsidianSyntax(rawMarkdown);
@@ -297,7 +298,7 @@ export class CrispWechatPlugin extends Plugin {
     } catch (err) {
       notice.hide();
       console.error('[Crisp WeChat] Failed to open preview:', err);
-      new Notice(`❌ 预览加载失败: ${err instanceof Error ? err.message : String(err)}`, 6000);
+      new Notice(t('❌ 预览加载失败: ', '❌ Could not open the preview: ') + (err instanceof Error ? err.message : String(err)), 6000);
     }
   }
 
@@ -324,11 +325,11 @@ export class CrispWechatPlugin extends Plugin {
   async exportHtmlFile() {
     const activeFile = this.app.workspace.getActiveFile();
     if (!activeFile || activeFile.extension !== 'md') {
-      new Notice('⚠️ 请先打开一篇 Markdown 笔记');
+      new Notice(t('⚠️ 请先打开一篇 Markdown 笔记', '⚠️ Open a Markdown note first.'));
       return;
     }
 
-    const notice = new Notice('⏳ 正在导出微信 HTML…', 0);
+    const notice = new Notice(t('⏳ 正在导出微信 HTML…', '⏳ Exporting WeChat HTML…'), 0);
     try {
       const rawMarkdown = await this.app.vault.read(activeFile);
       const transformed = transformObsidianSyntax(rawMarkdown);
@@ -349,11 +350,11 @@ export class CrispWechatPlugin extends Plugin {
       const targetPath = await this.getAvailableExportPath(activeFile);
       await this.app.vault.adapter.write(targetPath, inlinedHtml);
       notice.hide();
-      new Notice(`✅ 已成功导出 HTML 到: ${targetPath}`);
+      new Notice(t('✅ 已成功导出 HTML 到: ', '✅ Exported HTML to: ') + targetPath);
     } catch (err) {
       notice.hide();
       console.error('[Crisp WeChat] Failed to export HTML:', err);
-      new Notice(`❌ 导出失败: ${err instanceof Error ? err.message : String(err)}`, 6000);
+      new Notice(t('❌ 导出失败: ', '❌ Export failed: ') + (err instanceof Error ? err.message : String(err)), 6000);
     }
   }
 

@@ -4,7 +4,7 @@ import { rm } from 'node:fs/promises';
 await rm('.test-dist', { recursive: true, force: true });
 
 await esbuild.build({
-  entryPoints: ['tests/*.test.ts'],
+  entryPoints: ['tests/*.test.ts', 'tests/i18n-probe.ts'],
   bundle: true,
   format: 'cjs',
   platform: 'node',

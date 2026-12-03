@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { requestUrl } from 'obsidian';
 import type { CosConfig } from '../types';
 import type { ImageUploader } from './index';
@@ -30,7 +31,7 @@ export class CosUploader implements ImageUploader {
     const { region, bucket, secretId, secretKey, customDomain, pathPrefix } = this.config;
 
     if (!region || !bucket || !secretId || !secretKey) {
-      throw new Error('腾讯云 COS 配置不完整：缺少 region, bucket, secretId 或 secretKey');
+      throw new Error(t('腾讯云 COS 配置不完整：缺少 region, bucket, secretId 或 secretKey', 'Tencent Cloud COS is not fully configured: region, bucket, secretId or secretKey is missing'));
     }
 
     const now = new Date();
@@ -74,7 +75,7 @@ export class CosUploader implements ImageUploader {
     });
 
     if (response.status !== 200) {
-      throw new Error(`腾讯云 COS 上传失败 (${response.status}): ${response.text}`);
+      throw new Error(t('腾讯云 COS 上传失败 ', 'Tencent Cloud COS upload failed ') + `(${response.status}): ${response.text}`);
     }
 
     if (customDomain) {

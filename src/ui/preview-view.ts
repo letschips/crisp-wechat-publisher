@@ -6,6 +6,7 @@ import { transformObsidianSyntax } from '../preprocessor/obsidian-syntax';
 import { resolveAndUploadImages } from '../preprocessor/image-resolver';
 import { createImageUploader } from '../uploader';
 import { CRISP_WECHAT_ICON_ID } from './icons';
+import { t } from '../i18n';
 
 export const WECHAT_PREVIEW_VIEW_TYPE = 'crisp-wechat-preview-view';
 // 0.2.6：一次预览渲染约 40ms（长文 300ms+），打字时停手再渲染，不再每次按键排队重渲染
@@ -49,7 +50,7 @@ export class WechatPreviewView extends ItemView {
   }
 
   getDisplayText(): string {
-    return '微信公众号排版预览';
+    return t('微信公众号排版预览', 'WeChat layout preview');
   }
 
   getIcon(): string {
@@ -71,8 +72,8 @@ export class WechatPreviewView extends ItemView {
 
     // Copy Button
     const copyBtn = leftControls.createEl('button', { cls: 'cwp-btn-primary' });
-    copyBtn.setText('📋 复制排版');
-    copyBtn.title = '复制内联样式的微信公众号富文本';
+    copyBtn.setText(t('📋 复制排版', '📋 Copy layout'));
+    copyBtn.title = t('复制内联样式的微信公众号富文本', 'Copy the article as WeChat rich text with inline styles');
     copyBtn.addEventListener('click', async () => {
       await this.copyCurrentContent(copyBtn);
     });
@@ -88,9 +89,9 @@ export class WechatPreviewView extends ItemView {
       if (this.isSyncScroll) {
         this.bindEditorScroll();
         this.syncScrollFromEditor();
-        new Notice('🔗 已开启左右编辑同步滚动');
+        new Notice(t('🔗 已开启左右编辑同步滚动', '🔗 Synced scrolling is on'));
       } else {
-        new Notice('⛓️ 已关闭同步滚动');
+        new Notice(t('⛓️ 已关闭同步滚动', '⛓️ Synced scrolling is off'));
       }
     });
 
@@ -101,9 +102,9 @@ export class WechatPreviewView extends ItemView {
 
     // Theme Switcher Dropdown
     const themeSelect = rightControls.createEl('select', { cls: 'cwp-leaf-select' });
-    themeSelect.createEl('option', { value: 'default', text: '经典' });
-    themeSelect.createEl('option', { value: 'grace', text: '优雅' });
-    themeSelect.createEl('option', { value: 'simple', text: '简洁' });
+    themeSelect.createEl('option', { value: 'default', text: t('经典', 'Classic') });
+    themeSelect.createEl('option', { value: 'grace', text: t('优雅', 'Grace') });
+    themeSelect.createEl('option', { value: 'simple', text: t('简洁', 'Simple') });
     themeSelect.value = this.currentTheme || this.settings.theme;
     themeSelect.addEventListener('change', async () => {
       this.currentTheme = themeSelect.value as ThemeName;
@@ -192,11 +193,11 @@ export class WechatPreviewView extends ItemView {
   private updateSyncButtonState() {
     if (this.syncScrollBtn) {
       if (this.isSyncScroll) {
-        this.syncScrollBtn.setText('🔗 同步滚动');
+        this.syncScrollBtn.setText(t('🔗 同步滚动', '🔗 Synced scroll'));
         this.syncScrollBtn.style.color = 'var(--text-accent)';
         this.syncScrollBtn.style.borderColor = 'var(--interactive-accent)';
       } else {
-        this.syncScrollBtn.setText('⛓️ 自由滚动');
+        this.syncScrollBtn.setText(t('⛓️ 自由滚动', '⛓️ Free scroll'));
         this.syncScrollBtn.style.color = 'var(--text-muted)';
         this.syncScrollBtn.style.borderColor = 'var(--background-modifier-border)';
       }
@@ -281,7 +282,7 @@ export class WechatPreviewView extends ItemView {
     const activeFile = sourceFile || workspaceFile;
     if (!activeFile || activeFile.extension !== 'md') {
       this.contentContainer.innerHTML =
-        '<div style="color: #999; text-align: center; margin-top: 40px; font-size: 13px;">请在左侧打开一篇 Markdown 笔记查看微信排版实时预览</div>';
+        `<div style="color: #999; text-align: center; margin-top: 40px; font-size: 13px;">${t('请在左侧打开一篇 Markdown 笔记查看微信排版实时预览', 'Open a Markdown note on the left to see its live WeChat preview')}</div>`;
       return;
     }
 
@@ -338,7 +339,7 @@ export class WechatPreviewView extends ItemView {
   private async copyCurrentContent(btn: HTMLButtonElement) {
     const origText = btn.innerText;
     btn.disabled = true;
-    btn.setText('正在准备…');
+    btn.setText(t('正在准备…', 'Preparing…'));
     try {
       const activeFile = this.app.workspace.getActiveFile();
       if (!activeFile) return;
@@ -347,14 +348,14 @@ export class WechatPreviewView extends ItemView {
         primaryColor: this.currentColor,
       });
       if (copied) {
-        btn.setText('✅ 已复制！');
+        btn.setText(t('✅ 已复制！', '✅ Copied'));
         setTimeout(() => btn.setText(origText), 2000);
       } else {
         btn.setText(origText);
       }
     } catch (err) {
       console.error('[Crisp WeChat] Copy error:', err);
-      new Notice(`❌ 复制失败: ${err instanceof Error ? err.message : String(err)}`);
+      new Notice(t('❌ 复制失败: ', '❌ Copy failed: ') + (err instanceof Error ? err.message : String(err)));
       btn.setText(origText);
     } finally {
       btn.disabled = false;

@@ -81,7 +81,7 @@ export async function compressImage(
     const inputMime = getMimeTypeFromExt(ext);
     const blob = new Blob([buffer], { type: inputMime });
 
-    const img = await new Promise((resolve, reject) => {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const url = URL.createObjectURL(blob);
       const el = new Image();
       el.onload = () => {
@@ -157,7 +157,7 @@ export async function compressImage(
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
     const quality = Math.min(Math.max(options?.quality ?? 0.88, 0.1), 1.0);
-    const compressedBlob = await new Promise((resolve) => {
+    const compressedBlob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((b) => resolve(b), targetMime, quality);
     });
 
