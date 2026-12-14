@@ -131,6 +131,8 @@ export class CrispWechatPlugin extends Plugin {
 
   private dataWriteBlocked = false;
   private saveErrorShown = false;
+  private settingsWrite?: Promise<void>;
+  private exportWrite?: Promise<unknown>;
 
   private get dataPath(): string {
     return `${this.manifest.dir}/data.json`;
@@ -166,6 +168,13 @@ export class CrispWechatPlugin extends Plugin {
   async saveSettings() {
     if (this.dataWriteBlocked) return;
     const snapshot = JSON.parse(JSON.stringify(this.settings));
+    // Upload-cache updates and setting edits share a file. Confirm each snapshot in order.
+    const operation = Promise.resolve(this.settingsWrite).then(() => this.writeSettings(snapshot));
+    this.settingsWrite = operation;
+    await operation;
+  }
+
+  private async writeSettings(snapshot: PluginSettings): Promise<void> {
     try {
       await this.saveData(snapshot);
       await verifyDataWrite(this.app.vault.adapter, this.dataPath, snapshot);
@@ -347,8 +356,14 @@ export class CrispWechatPlugin extends Plugin {
 
       const { html } = parseAndRenderMarkdown(processedMarkdown, activeSettings);
       const inlinedHtml = inlineWechatCSS(html, activeSettings);
-      const targetPath = await this.getAvailableExportPath(activeFile);
-      await this.app.vault.adapter.write(targetPath, inlinedHtml);
+      // Keep the existence check and the write together even if two exports finish at once.
+      const write = Promise.resolve(this.exportWrite).then(async () => {
+        const path = await this.getAvailableExportPath(activeFile);
+        await this.app.vault.adapter.write(path, inlinedHtml);
+        return path;
+      });
+      this.exportWrite = write.catch(() => undefined);
+      const targetPath = await write;
       notice.hide();
       new Notice(t('✅ 已成功导出 HTML 到: ', '✅ Exported HTML to: ') + targetPath);
     } catch (err) {

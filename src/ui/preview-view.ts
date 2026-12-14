@@ -29,6 +29,7 @@ export class WechatPreviewView extends ItemView {
   private isLiveUpdateRunning = false;
   private liveUpdateQueued = false;
   private updateVersion = 0;
+  private openSession?: object;
 
   // Live overrides for sidebar
   private currentTheme?: ThemeName;
@@ -58,6 +59,7 @@ export class WechatPreviewView extends ItemView {
   }
 
   async onOpen() {
+    const session = this.openSession = {};
     const container = this.containerEl.children[1] as HTMLElement;
     container.empty();
     container.addClass('cwp-leaf-container');
@@ -114,8 +116,9 @@ export class WechatPreviewView extends ItemView {
     // ==================== Content Area ====================
     this.contentContainer = container.createDiv({ cls: 'cwp-leaf-content' });
 
-    // Initial render and bind scroll
-    await this.update();
+    // Initial render may finish after the sidebar has closed or reopened.
+    await this.update(false);
+    if (this.openSession !== session) return;
     this.bindEditorScroll();
 
     // Rebind when switching leaves
@@ -275,10 +278,10 @@ export class WechatPreviewView extends ItemView {
     sourceFile?: TFile
   ) {
     if (!this.contentContainer) return;
-    const requestVersion = ++this.updateVersion;
-
     const workspaceFile = this.app.workspace.getActiveFile();
+    // A debounced edit from the previous note must not cancel the new note's render.
     if (sourceFile && sourceFile.path !== workspaceFile?.path) return;
+    const requestVersion = ++this.updateVersion;
     const activeFile = sourceFile || workspaceFile;
     if (!activeFile || activeFile.extension !== 'md') {
       this.contentContainer.innerHTML =
@@ -342,7 +345,10 @@ export class WechatPreviewView extends ItemView {
     btn.setText(t('正在准备…', 'Preparing…'));
     try {
       const activeFile = this.app.workspace.getActiveFile();
-      if (!activeFile) return;
+      if (!activeFile) {
+        btn.setText(origText);
+        return;
+      }
       const copied = await this.publish(activeFile, {
         theme: this.currentTheme,
         primaryColor: this.currentColor,
@@ -363,6 +369,7 @@ export class WechatPreviewView extends ItemView {
   }
 
   async onClose() {
+    this.openSession = undefined;
     this.updateVersion += 1;
     this.pendingMarkdown = null;
     this.pendingFile = null;

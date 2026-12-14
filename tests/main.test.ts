@@ -172,3 +172,94 @@ test('edits typed while a preview render is running are rendered right after it'
     (globalThis as { window?: unknown }).window = previousWindow;
   }
 });
+
+test('a delayed change from the previous file cannot invalidate the active preview', async () => {
+  const { WechatPreviewView } = await import('../src/ui/preview-view');
+  const current = Object.assign(new TFile(), { path: 'b.md', extension: 'md' });
+  const previous = Object.assign(new TFile(), { path: 'a.md', extension: 'md' });
+  const contentContainer = { innerHTML: '', scrollTop: 0 };
+  const view = Object.assign(Object.create(WechatPreviewView.prototype), {
+    app: { workspace: { getActiveFile: () => current }, vault: { read: async () => 'Active document' } },
+    contentContainer, settings: structuredClone((await import('../src/types')).DEFAULT_SETTINGS),
+    updateVersion: 0, isSyncScroll: false,
+  });
+  const rendering = view.update(false);
+  await view.update(false, 'Old document', previous);
+  await rendering;
+  assert.match(contentContainer.innerHTML, /Active document/);
+  assert.doesNotMatch(contentContainer.innerHTML, /Old document/);
+});
+
+test('copy with no active file restores the original button label', async () => {
+  const { WechatPreviewView } = await import('../src/ui/preview-view');
+  const view = Object.assign(Object.create(WechatPreviewView.prototype), {
+    app: { workspace: { getActiveFile: () => null } },
+  });
+  const button = { disabled: false, innerText: 'Copy layout', setText(text: string) { this.innerText = text; } };
+  await view.copyCurrentContent(button);
+  assert.equal(button.innerText, 'Copy layout');
+  assert.equal(button.disabled, false);
+});
+
+test('two overlapping exports use different paths instead of overwriting the first', async () => {
+  const file = Object.assign(new TFile(), { path: 'a.md', extension: 'md', basename: 'a' });
+  const written = new Map<string, string>();
+  let read = 0;
+  const plugin = Object.assign(Object.create(CrispWechatPlugin.prototype), {
+    settings: structuredClone((await import('../src/types')).DEFAULT_SETTINGS),
+    app: {
+      workspace: { getActiveFile: () => file },
+      vault: {
+        read: async () => ++read === 1 ? 'First version' : 'Second version',
+        adapter: {
+          exists: async (path: string) => written.has(path),
+          write: async (path: string, html: string) => { written.set(path, html); },
+        },
+      },
+    },
+  });
+  await Promise.all([plugin.exportHtmlFile(), plugin.exportHtmlFile()]);
+  assert.equal(written.size, 2);
+  assert.match(written.get('a-wechat.html')!, /First version/);
+  assert.match(written.get('a-wechat-2.html')!, /Second version/);
+});
+
+test('a delayed settings write cannot overwrite newer settings or the upload cache', async () => {
+  let stored = '';
+  const plugin = Object.assign(Object.create(CrispWechatPlugin.prototype), {
+    manifest: { dir: 'mock' },
+    settings: structuredClone((await import('../src/types')).DEFAULT_SETTINGS),
+    app: { vault: { adapter: { read: async () => stored } } },
+    saveData: async (data: unknown) => {
+      if (!('key' in (data as {uploadedCache: object}).uploadedCache)) await new Promise(resolve => setImmediate(resolve));
+      stored = JSON.stringify(data);
+    },
+  });
+  const first = plugin.saveSettings();
+  plugin.settings.uploadedCache.key = 'mock';
+  await Promise.all([first, plugin.saveSettings()]);
+  assert.equal(JSON.parse(stored).uploadedCache.key, 'mock');
+});
+
+test('closing during the initial preview read does not bind scroll or workspace handlers again', async () => {
+  const { WechatPreviewView } = await import('../src/ui/preview-view');
+  const node = {
+    style: {},
+    empty() {}, addClass() {}, addEventListener() {}, setText() {},
+    createDiv() { return node; }, createEl() { return node; },
+  };
+  const events: string[] = [];
+  const view = Object.assign(Object.create(WechatPreviewView.prototype), {
+    containerEl: { children: [null, node] },
+    settings: structuredClone((await import('../src/types')).DEFAULT_SETTINGS),
+    app: { workspace: { on: (name: string) => events.push(name) } },
+    updateVersion: 0,
+    registerEvent() {},
+    update: async () => {},
+    bindEditorScroll: () => events.push('scroll'),
+  });
+  const opening = view.onOpen();
+  await view.onClose();
+  await opening;
+  assert.deepEqual(events, []);
+});
