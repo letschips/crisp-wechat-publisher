@@ -16,6 +16,19 @@ test('loading partial saved settings keeps nested defaults', async () => {
   assert.equal(plugin.settings.s3.pathPrefix, 'uploads');
 });
 
+test('loading drops images an old version embedded in the upload cache, and keeps CDN links', async () => {
+  const plugin = Object.create(CrispWechatPlugin.prototype) as CrispWechatPlugin & {
+    loadData: () => Promise<unknown>;
+  };
+  plugin.loadData = async () => ({
+    uploadedCache: { old: 'data:image/gif;base64,R0lGOD', cdn: 'https://cdn.example/a.png' },
+  });
+
+  await plugin.loadSettings();
+
+  assert.deepEqual(plugin.settings.uploadedCache, { cdn: 'https://cdn.example/a.png' });
+});
+
 test('HTML export uses a vault-relative non-conflicting path', async () => {
   const activeFile = new TFile();
   activeFile.path = 'note.md';

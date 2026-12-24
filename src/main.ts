@@ -160,7 +160,10 @@ export class CrispWechatPlugin extends Plugin {
       qiniu: { ...DEFAULT_SETTINGS.qiniu, ...(saved?.qiniu || {}) },
       github: { ...DEFAULT_SETTINGS.github, ...(saved?.github || {}) },
       imageCompress: { ...DEFAULT_SETTINGS.imageCompress, ...(saved?.imageCompress || {}) },
-      uploadedCache: { ...(saved?.uploadedCache || {}) },
+      // 旧版本会把整张图片以 data: 形式存进缓存；现在已不读取，留着只会让每次保存都重写几百 KB。
+      uploadedCache: Object.fromEntries(
+        Object.entries(saved?.uploadedCache || {}).filter(([, url]) => !(typeof url === 'string' && url.startsWith('data:')))
+      ),
     };
   }
 

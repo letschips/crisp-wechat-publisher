@@ -1,4 +1,3 @@
-import juice from 'juice';
 import type { PluginSettings, ThemeName } from '../types';
 import { BASE_CSS, getThemeCSS } from './themes';
 
@@ -64,6 +63,7 @@ ${settings.customCSS || ''}
 `;
 
   // Execute juice inline CSS
+  const { juice } = require('./juice-lib') as typeof import('./juice-lib');
   let inlined = '';
   try {
     inlined = juice(wrappedHtml, {

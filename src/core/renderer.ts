@@ -10,7 +10,6 @@
  */
 
 import { Marked, Renderer as MarkedRenderer } from 'marked';
-import hljs from 'highlight.js';
 import type { PluginSettings } from '../types';
 import { protectMarkdownCode } from './markdown-context';
 import { renderMathSvg } from './math';
@@ -66,6 +65,8 @@ export function createWechatRenderer(
 
   // 1. Custom Code Block Highlighter
   renderer.code = function ({ text, lang }) {
+    // 全部语言约 1 MB，第一次遇到代码块时才初始化。
+    const { hljs } = require('./highlight') as typeof import('./highlight');
     const language = lang && hljs.getLanguage(lang) ? lang : '';
     let highlighted: string;
 
