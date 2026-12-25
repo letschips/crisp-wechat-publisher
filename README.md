@@ -11,7 +11,6 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 - 📝 **Markdown 转微信富文本**：高保真排版渲染，一键生成并复制微信公众号兼容的带内联样式富文本，直接粘贴至公众号后台无痛排版。
 - 🖼️ **本地图片与 Wikilink 自动上传**：自动解析笔记中的本地图片与 `![[...]]` 附件，在发布时自动上传至配置图床并替换为在线 URL。
 - ☁️ **多图床支持**：内置主流图床服务适配，包括 S3 兼容对象存储、阿里云 OSS、腾讯云 COS、七牛云 Kodo 以及 GitHub 图床。
-- 📮 **公众号草稿箱一键直推**：支持配置微信公众平台 AppID 与 AppSecret，一键将排版内容保存至草稿箱。
 - 🎨 **主题与样式定制**：内置多种经典公众号排版主题与代码高亮配色，支持自定义全局 CSS 样式。
 - 🛡️ **100% 免费开源·无需激活码**：完全免费开源，基于 MIT 协议，无需商业激活码，安装即用。
 
@@ -39,7 +38,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 ## 🚀 Quick Start (快速开始)
 
 1. 在 Obsidian 中打开任意 Markdown 笔记。
-2. 点击左侧 Ribbon 图标，或通过命令面板（`Cmd + P`）运行 `Crisp WeChat Publisher: 复制为微信公众号富文本`。
+2. 点击左侧 Ribbon 图标，选「📋 一键上传并复制微信排版」；或在命令面板（`Cmd + P`）运行 `Crisp WeChat Publisher: 一键复制到微信公众号 (自动上传图片+排版)`。
 3. 前往微信公众号后台图文编辑器，直接粘贴（`Cmd + V`）即可。
 
 ---
@@ -48,8 +47,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 
 - **排版主题**：选择预设的经典排版主题、字体家族、主色调与字号大小。
 - **代码高亮**：支持 Mac 风格代码块、行号显示与多种高亮主题。
-- **图床配置**：在设置页面选择图床类型（S3 / OSS / COS / 七牛云 / GitHub），填入对应的访问凭证。配置后在转换或推送到草稿箱时会自动将笔记中引用的本地附件上传替换。
-- **草稿箱直推**：填入微信公众号的 AppID 与 AppSecret 即可启用一键推送草稿。
+- **图床配置**：在设置页面选择图床类型（S3 / OSS / COS / 七牛云 / GitHub），填入对应的访问凭证。配置后在复制排版时会自动将笔记中引用的本地附件上传替换。
 
 ---
 
